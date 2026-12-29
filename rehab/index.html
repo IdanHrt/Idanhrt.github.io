@@ -186,6 +186,7 @@ kbd{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);bord
 .card .load{display:flex;align-items:center;gap:8px;margin-top:6px}
 .card .load label{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .card .load input{flex:1;min-width:0;max-width:220px;padding:8px 10px;font-size:16px}
+.sheet video.demo{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;object-fit:contain}
 footer{color:var(--muted);font-size:.84rem}
 footer p{margin:0 0 6px;max-width:65ch}
 @media (prefers-reduced-motion:reduce){.target,.target.hit{animation:none;transition:none}}
@@ -222,6 +223,8 @@ const ALT={"c-dragon":["c-whk","c-hollow","c-hroll"]};
 /* Exercises with an external load (weight, cable, band, bottle): each archer can note the load used, remembered per exercise. */
 const LOADED=new Set(["s-ret", "s-cer", "s-der", "s-t", "s-y", "c-pallof", "c-sarot", "c-chop", "c-lmtw", "c-lm180", "s-waiter", "c-suit", "c-farm", "s-ohw", "s-ber", "s-bt", "s-by", "s-bier", "s-er90", "c-bpallof", "c-dbband", "s-dropcatch", "s-proney", "s-proneext"]);
 function loadOf(a,id){return (a&&a.loads&&a.loads[id]&&a.loads[id].v)||""}
+/* Demonstration videos (rehab/videos/<id>.mp4 with a <id>.jpg preview), shown in the "How to do it" window. */
+const VIDEO=new Set(["c-dragon","s-dropcatch"]);
 const BY=Object.fromEntries(EX.map(e=>[e.id,e]));
 const CAT={S:{label:"Shoulder"},C:{label:"Core"}};
 const LIKE_W=2.5, SAME_SUB_W=0.25, LAST_SESSION_W=0.35;
@@ -446,7 +449,7 @@ function render(){
         const its=a.pending.items.filter(x=>BY[x.id].c===c); if(!its.length)continue;
         h+='<section class="group '+c+'"><h2>'+CAT[c].label+'</h2>';
         for(const it of its){const e=BY[it.id];
-          h+='<div class="card"><div class="body"><div class="t">'+esc(e.n)+(e.adv?'<span class="tag" title="Advanced exercise. Not everyone can do it yet">advanced</span>':'')+(it.kind==="liked"?'<span class="tag" title="One of your liked exercises, already done this cycle">liked repeat</span>':it.kind==="next"?'<span class="tag" title="This cycle is complete; this one starts the next cycle">next cycle</span>':it.kind==="fill"?'<span class="tag" title="Repeat, because the exercises left in your cycle load the wrists and this session already has one">repeat</span>':'')+'</div>'+(DOSE[e.id]?'<div class="dose">'+esc(doseLine(e.id,"en"))+'</div>':'')+(LOADED.has(e.id)?'<div class="load"><label for="load-'+e.id+'">Load</label><input type="text" id="load-'+e.id+'" data-load="'+e.id+'" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="e.g. 4 kg, red band" value="'+esc(loadOf(a,e.id))+'"></div>':'')+'<div class="m">'+esc(e.eq)+' · '+esc(e.pos)+' · '+esc(e.lat)+'</div>'+(e.note?'<div class="note">'+esc(e.note)+'</div>':'')+'<div class="links"><button class="howto" data-info="'+e.id+'">How to do it</button>'+(ALT[e.id]?'<button class="howto" data-alt="'+e.id+'" aria-expanded="'+(altId===e.id)+'">Easier options</button>':'')+'<button class="howto alt" data-ask="'+e.id+'" aria-expanded="'+(askId===e.id)+'">Can’t do this</button></div>'+
+          h+='<div class="card"><div class="body"><div class="t">'+esc(e.n)+(e.adv?'<span class="tag" title="Advanced exercise. Not everyone can do it yet">advanced</span>':'')+(it.kind==="liked"?'<span class="tag" title="One of your liked exercises, already done this cycle">liked repeat</span>':it.kind==="next"?'<span class="tag" title="This cycle is complete; this one starts the next cycle">next cycle</span>':it.kind==="fill"?'<span class="tag" title="Repeat, because the exercises left in your cycle load the wrists and this session already has one">repeat</span>':'')+'</div>'+(DOSE[e.id]?'<div class="dose">'+esc(doseLine(e.id,"en"))+'</div>':'')+(LOADED.has(e.id)?'<div class="load"><label for="load-'+e.id+'">Load</label><input type="text" id="load-'+e.id+'" data-load="'+e.id+'" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="e.g. 4 kg, red band" value="'+esc(loadOf(a,e.id))+'"></div>':'')+'<div class="m">'+esc(e.eq)+' · '+esc(e.pos)+' · '+esc(e.lat)+'</div>'+(e.note?'<div class="note">'+esc(e.note)+'</div>':'')+'<div class="links"><button class="howto" data-info="'+e.id+'">How to do it'+(VIDEO.has(e.id)?' · video':'')+'</button>'+(ALT[e.id]?'<button class="howto" data-alt="'+e.id+'" aria-expanded="'+(altId===e.id)+'">Easier options</button>':'')+'<button class="howto alt" data-ask="'+e.id+'" aria-expanded="'+(askId===e.id)+'">Can’t do this</button></div>'+
              (altId===e.id?'<div class="ask" role="group" aria-label="Easier options"><div class="label">Not there yet? Do one of these today instead, or regress the exercise: tuck the knees, or lower one leg at a time.</div><div class="chips">'+altsFor(a,e.id).map(x=>'<button class="btn" data-useal="'+e.id+'" data-to="'+x.id+'">'+esc(x.n)+'</button>').join("")+'<button class="btn quiet" data-altcancel="1">Cancel</button></div><div class="hint">If you can’t do it at all, use “Can’t do this” to leave it out of your rotation.</div></div>':'')+
              (askId===e.id?'<div class="ask" role="group" aria-label="Why can’t you do it?"><div class="label">Why? It won’t come up again until you restore it.</div><div class="chips">'+Object.keys(WHY).map(k=>'<button class="btn" data-pause="'+e.id+'" data-why="'+k+'">'+WHY[k]+'</button>').join("")+'<button class="btn quiet" data-askcancel="1">Cancel</button></div></div>':'')+'</div>'+
              '<div class="acts"><button class="icon'+(likes.has(e.id)?' liked':'')+'" data-like="'+e.id+'" aria-pressed="'+likes.has(e.id)+'" aria-label="'+(likes.has(e.id)?'Unlike ':'Like ')+esc(e.n)+'">'+HEART+'</button><button class="icon" data-swap="'+e.id+'" aria-label="Swap '+esc(e.n)+'">'+SWAP+'</button></div></div>';
@@ -579,6 +582,7 @@ function renderInfo(){
     '<button class="btn" id="sheet-close" lang="'+lang+'">'+L.close+'</button></div>'+
     '<div lang="'+lang+'" dir="'+(lang==="he"?"rtl":"ltr")+'" class="'+(lang==="he"?"he":"")+'" style="display:flex;flex-direction:column;gap:12px">'+
     '<div><h3 id="sheet-title">'+esc(title)+'</h3>'+meta+'</div>'+
+    (VIDEO.has(infoId)?'<video class="demo" src="videos/'+infoId+'.mp4" poster="videos/'+infoId+'.jpg" controls playsinline muted loop autoplay preload="metadata" aria-label="Demonstration video"></video>':'')+
     '<dl>'+(DOSE[infoId]?'<div><dt>'+L.d+'</dt><dd class="dosedd">'+esc(doseLine(infoId,lang))+'</dd></div>':'')+["s","m","c","x"].map(k=>'<div><dt>'+L[k]+'</dt><dd>'+esc(t[k])+'</dd></div>').join("")+'</dl></div></div>';
 }
 function openInfo(id,opener){
