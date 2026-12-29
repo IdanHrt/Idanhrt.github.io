@@ -183,6 +183,9 @@ kbd{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);bord
 .confirm{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:var(--surface);border:1px solid var(--gold);width:100%;max-width:520px;font-size:.92rem}
 .card .dose{font-family:var(--f-mono);font-size:.86rem;font-weight:500;margin-top:3px;color:var(--ink)}
 .sheet dd.dosedd{font-weight:700}
+.card .load{display:flex;align-items:center;gap:8px;margin-top:6px}
+.card .load label{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.card .load input{flex:1;min-width:0;max-width:220px;padding:8px 10px;font-size:16px}
 footer{color:var(--muted);font-size:.84rem}
 footer p{margin:0 0 6px;max-width:65ch}
 @media (prefers-reduced-motion:reduce){.target,.target.hit{animation:none;transition:none}}
@@ -216,6 +219,9 @@ function doseLine(id,lang){const d=DOSE[id];if(!d)return "";const [lo,hi,u,side,
   return SETS+" sets × "+rng+" "+U[u]+(side?(u==="circ"?",":"")+" per side":"")+(hold?", hold "+hold+" s":"")}
 /* Advanced exercises: the card offers easier options the archer can switch to for this session. */
 const ALT={"c-dragon":["c-whk","c-hollow","c-hroll"]};
+/* Exercises with an external load (weight, cable, band, bottle): each archer can note the load used, remembered per exercise. */
+const LOADED=new Set(["s-ret", "s-cer", "s-der", "s-t", "s-y", "c-pallof", "c-sarot", "c-chop", "c-lmtw", "c-lm180", "s-waiter", "c-suit", "c-farm", "s-ohw", "s-ber", "s-bt", "s-by", "s-bier", "s-er90", "c-bpallof", "c-dbband", "s-dropcatch", "s-proney", "s-proneext"]);
+function loadOf(a,id){return (a&&a.loads&&a.loads[id]&&a.loads[id].v)||""}
 const BY=Object.fromEntries(EX.map(e=>[e.id,e]));
 const CAT={S:{label:"Shoulder"},C:{label:"Core"}};
 const LIKE_W=2.5, SAME_SUB_W=0.25, LAST_SESSION_W=0.35;
@@ -440,7 +446,7 @@ function render(){
         const its=a.pending.items.filter(x=>BY[x.id].c===c); if(!its.length)continue;
         h+='<section class="group '+c+'"><h2>'+CAT[c].label+'</h2>';
         for(const it of its){const e=BY[it.id];
-          h+='<div class="card"><div class="body"><div class="t">'+esc(e.n)+(e.adv?'<span class="tag" title="Advanced exercise. Not everyone can do it yet">advanced</span>':'')+(it.kind==="liked"?'<span class="tag" title="One of your liked exercises, already done this cycle">liked repeat</span>':it.kind==="next"?'<span class="tag" title="This cycle is complete; this one starts the next cycle">next cycle</span>':it.kind==="fill"?'<span class="tag" title="Repeat, because the exercises left in your cycle load the wrists and this session already has one">repeat</span>':'')+'</div>'+(DOSE[e.id]?'<div class="dose">'+esc(doseLine(e.id,"en"))+'</div>':'')+'<div class="m">'+esc(e.eq)+' · '+esc(e.pos)+' · '+esc(e.lat)+'</div>'+(e.note?'<div class="note">'+esc(e.note)+'</div>':'')+'<div class="links"><button class="howto" data-info="'+e.id+'">How to do it</button>'+(ALT[e.id]?'<button class="howto" data-alt="'+e.id+'" aria-expanded="'+(altId===e.id)+'">Easier options</button>':'')+'<button class="howto alt" data-ask="'+e.id+'" aria-expanded="'+(askId===e.id)+'">Can’t do this</button></div>'+
+          h+='<div class="card"><div class="body"><div class="t">'+esc(e.n)+(e.adv?'<span class="tag" title="Advanced exercise. Not everyone can do it yet">advanced</span>':'')+(it.kind==="liked"?'<span class="tag" title="One of your liked exercises, already done this cycle">liked repeat</span>':it.kind==="next"?'<span class="tag" title="This cycle is complete; this one starts the next cycle">next cycle</span>':it.kind==="fill"?'<span class="tag" title="Repeat, because the exercises left in your cycle load the wrists and this session already has one">repeat</span>':'')+'</div>'+(DOSE[e.id]?'<div class="dose">'+esc(doseLine(e.id,"en"))+'</div>':'')+(LOADED.has(e.id)?'<div class="load"><label for="load-'+e.id+'">Load</label><input type="text" id="load-'+e.id+'" data-load="'+e.id+'" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="e.g. 4 kg, red band" value="'+esc(loadOf(a,e.id))+'"></div>':'')+'<div class="m">'+esc(e.eq)+' · '+esc(e.pos)+' · '+esc(e.lat)+'</div>'+(e.note?'<div class="note">'+esc(e.note)+'</div>':'')+'<div class="links"><button class="howto" data-info="'+e.id+'">How to do it</button>'+(ALT[e.id]?'<button class="howto" data-alt="'+e.id+'" aria-expanded="'+(altId===e.id)+'">Easier options</button>':'')+'<button class="howto alt" data-ask="'+e.id+'" aria-expanded="'+(askId===e.id)+'">Can’t do this</button></div>'+
              (altId===e.id?'<div class="ask" role="group" aria-label="Easier options"><div class="label">Not there yet? Do one of these today instead, or regress the exercise: tuck the knees, or lower one leg at a time.</div><div class="chips">'+altsFor(a,e.id).map(x=>'<button class="btn" data-useal="'+e.id+'" data-to="'+x.id+'">'+esc(x.n)+'</button>').join("")+'<button class="btn quiet" data-altcancel="1">Cancel</button></div><div class="hint">If you can’t do it at all, use “Can’t do this” to leave it out of your rotation.</div></div>':'')+
              (askId===e.id?'<div class="ask" role="group" aria-label="Why can’t you do it?"><div class="label">Why? It won’t come up again until you restore it.</div><div class="chips">'+Object.keys(WHY).map(k=>'<button class="btn" data-pause="'+e.id+'" data-why="'+k+'">'+WHY[k]+'</button>').join("")+'<button class="btn quiet" data-askcancel="1">Cancel</button></div></div>':'')+'</div>'+
              '<div class="acts"><button class="icon'+(likes.has(e.id)?' liked':'')+'" data-like="'+e.id+'" aria-pressed="'+likes.has(e.id)+'" aria-label="'+(likes.has(e.id)?'Unlike ':'Like ')+esc(e.n)+'">'+HEART+'</button><button class="icon" data-swap="'+e.id+'" aria-label="Swap '+esc(e.n)+'">'+SWAP+'</button></div></div>';
@@ -469,14 +475,14 @@ function render(){
       h+='<section class="panel"><div class="row" style="justify-content:space-between"><h2>Recent sessions</h2><button class="btn quiet" id="undo">Remove last</button></div>'+
         (undoConfirm?'<div class="confirm" role="alert"><div>Remove the session from '+esc(fmtDay(recent[recent.length-1].t))+', '+esc(fmtTime(recent[recent.length-1].t))+'? It goes back to the draw unsaved.</div><div class="chips"><button class="btn primary" id="undoyes">Remove it</button><button class="btn quiet" id="undono">Keep it</button></div></div>':'')+
         '<p class="hint" style="margin:0">'+a.log.length+' session'+(a.log.length===1?'':'s')+' saved in this browser.</p><ul class="log">'+
-        recent.slice().reverse().map(s=>'<li><div class="when">'+esc(fmtDay(s.t))+' · '+esc(fmtTime(s.t))+'</div><div class="m" style="color:var(--muted)">'+s.ids.map(i=>esc(BY[i]?BY[i].n:i)).join(" · ")+'</div></li>').join("")+'</ul></section>';
+        recent.slice().reverse().map(s=>'<li><div class="when">'+esc(fmtDay(s.t))+' · '+esc(fmtTime(s.t))+'</div><div class="m" style="color:var(--muted)">'+s.ids.map(i=>esc(BY[i]?BY[i].n:i)+(s.loads&&s.loads[i]?' ('+esc(s.loads[i])+')':'')).join(" · ")+'</div></li>').join("")+'</ul></section>';
     }
 
     h+='<section class="panel"><details><summary>All exercises and your likes ('+a.likes.length+' liked)</summary><ul class="pool" style="margin-top:8px">'+
       EX.map(e=>'<li><span class="sw" style="background:var(--'+(e.c==="S"?'shoulder':'core')+')"></span><button class="pn" data-info="'+e.id+'">'+esc(e.n)+(isPaused(a,e.id)?'<span class="tag">paused</span>':'')+'</button><button class="icon'+(likes.has(e.id)?' liked':'')+'" data-like="'+e.id+'" aria-pressed="'+likes.has(e.id)+'" aria-label="'+(likes.has(e.id)?'Unlike ':'Like ')+esc(e.n)+'">'+HEART+'</button></li>').join("")+'</ul></details></section>';
   }
 
-  h+='<footer><p><b>How the draw works.</b> Shoulder and core each run in a cycle. Every draw takes exercises you have not yet done in the current cycle, and a new cycle starts only after you have completed all of them, however long that takes. Liked exercises come up earlier in the cycle, and one slot in a session can be a liked exercise you have already done (marked “liked repeat”). A session never has more than one exercise with weight on the hands (to protect the wrists), or two versions of the same movement (for example cable and band). The draw avoids two exercises from the same sub-group in one session and avoids repeating your last session. Only sessions you mark done count. With “No equipment” on, the draw uses only bodyweight exercises (floor, wall, chair, a towel or socks instead of sliders) and cycles through those; your full cycle carries on when you switch it off. Exercises marked “advanced” (the dragon flag) are not for everyone yet: tap “Easier options” to do an easier exercise instead. Tap “How to do it” on any exercise for a description in English or Hebrew. If you can’t do an exercise, tap “Can’t do this”: it is paused and left out of your cycle until you restore it.</p><p><b>Progress.</b> Set a weekly goal; each week you reach it extends your streak. Every exercise you complete counts as one arrow. Each card shows the sets and reps; tap “How to do it” for the full description. Badges mark streaks, full cycles and arrow totals.</p><p>Your history is saved in this browser on this device. Use the same phone each time.</p></footer>';
+  h+='<footer><p><b>How the draw works.</b> Shoulder and core each run in a cycle. Every draw takes exercises you have not yet done in the current cycle, and a new cycle starts only after you have completed all of them, however long that takes. Liked exercises come up earlier in the cycle, and one slot in a session can be a liked exercise you have already done (marked “liked repeat”). A session never has more than one exercise with weight on the hands (to protect the wrists), or two versions of the same movement (for example cable and band). The draw avoids two exercises from the same sub-group in one session and avoids repeating your last session. Only sessions you mark done count. With “No equipment” on, the draw uses only bodyweight exercises (floor, wall, chair, a towel or socks instead of sliders) and cycles through those; your full cycle carries on when you switch it off. Exercises marked “advanced” (the dragon flag) are not for everyone yet: tap “Easier options” to do an easier exercise instead. Tap “How to do it” on any exercise for a description in English or Hebrew. If you can’t do an exercise, tap “Can’t do this”: it is paused and left out of your cycle until you restore it.</p><p><b>Progress.</b> Set a weekly goal; each week you reach it extends your streak. Every exercise you complete counts as one arrow. Each card shows the sets and reps, and a Load box where you note the weight or band you use (it is remembered for next time); tap “How to do it” for the full description. Badges mark streaks, full cycles and arrow totals.</p><p>Your history is saved in this browser on this device. Use the same phone each time.</p></footer>';
 
   if(canEditRoster){
     h+='<section class="panel"><details id="rosterbox"><summary>Squad list (coach)</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><label class="label" for="rosteredit">One name per line</label><textarea id="rosteredit" rows="8">'+esc(ROSTER.join("\n"))+'</textarea><div class="row"><button class="btn primary" id="saveroster">Save squad list</button><span class="hint">Publishes the page; everyone sees the new list.</span></div></div></details></section>';
@@ -494,7 +500,13 @@ function doDraw(force){
   drawConfirm=false; drawSession(a); save(); render();
   const b=document.getElementById("draw"); if(b){b.classList.add("hit");}
 }
+let loadTimer=null;
+function saveLoad(inp){sync();const a=current();if(!a)return;const id=inp.dataset.load,v=inp.value.trim().slice(0,24);
+  if(!a.loads)a.loads={};if(v){if(loadOf(a,id)===v)return;a.loads[id]={v,t:Date.now()}}else{if(!a.loads[id])return;delete a.loads[id]}save()}
+main.addEventListener("input",e=>{const inp=e.target;if(!inp.dataset||!inp.dataset.load)return;clearTimeout(loadTimer);loadTimer=setTimeout(()=>saveLoad(inp),500)});
+main.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.load){e.preventDefault();e.target.blur()}});
 main.addEventListener("change",e=>{
+  if(e.target.dataset&&e.target.dataset.load){clearTimeout(loadTimer);saveLoad(e.target);return}
   if(e.target.id==="archer"){sync();S.lastArcher=e.target.value;askId=null;drawConfirm=false;undoConfirm=false;save();render();maybeCheck()}
 });
 main.addEventListener("click",e=>{
@@ -532,6 +544,7 @@ main.addEventListener("click",e=>{
     const ord=a.pending.items.map((x,i)=>({x,i})).sort((p,q)=>((KIND_ORDER[p.x.kind]??1)-(KIND_ORDER[q.x.kind]??1))||(p.i-q.i));
     const before=earnedSet(statsOf(a)), cb={S:fullCycle(a,"S"),C:fullCycle(a,"C")}, wkBefore=weekLog(a).length;
     const entry={t:(t.dataset.when==="drawn"?a.pending.t:Date.now()),ids:ord.map(o=>o.x.id)}; if(a.noEquip)entry.ne=1;
+    const ld={};entry.ids.forEach(id=>{const v=loadOf(a,id);if(v)ld[id]=v});if(Object.keys(ld).length)entry.loads=ld;
     a.log.push(entry); a.log.sort((p,q)=>p.t-q.t); drawConfirm=false;
     const cyc=["S","C"].filter(c=>fullCycle(a,c)>cb[c]); if(cyc.length)entry.cyc=cyc;
     const st=statsOf(a), fresh=BADGES.filter(b=>b.ok(st)&&!before.has(b.id));
