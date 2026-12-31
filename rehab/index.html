@@ -186,7 +186,7 @@ kbd{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);bord
 .card .load{display:flex;align-items:center;gap:8px;margin-top:6px}
 .card .load label{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .card .load input{flex:1;min-width:0;max-width:220px;padding:8px 10px;font-size:16px}
-.sheet video.demo{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;object-fit:contain}
+.sheet video.demo{display:block;width:100%;max-width:100%;max-height:55vh;border-radius:12px;background:#000;object-fit:contain}
 footer{color:var(--muted);font-size:.84rem}
 footer p{margin:0 0 6px;max-width:65ch}
 @media (prefers-reduced-motion:reduce){.target,.target.hit{animation:none;transition:none}}
@@ -224,7 +224,7 @@ const ALT={"c-dragon":["c-whk","c-hollow","c-hroll"]};
 const LOADED=new Set(["s-ret", "s-cer", "s-der", "s-t", "s-y", "c-pallof", "c-sarot", "c-chop", "c-lmtw", "c-lm180", "s-waiter", "c-suit", "c-farm", "s-ohw", "s-ber", "s-bt", "s-by", "s-bier", "s-er90", "c-bpallof", "c-dbband", "s-dropcatch", "s-proney", "s-proneext"]);
 function loadOf(a,id){return (a&&a.loads&&a.loads[id]&&a.loads[id].v)||""}
 /* Demonstration videos (rehab/videos/<id>.mp4 with a <id>.jpg preview), shown in the "How to do it" window. */
-const VIDEO=new Set(["c-dragon","s-dropcatch","c-dbband","c-chop"]);
+const VIDEO=new Set(["c-dragon","s-dropcatch","c-dbband","c-chop","s-proney","s-proneext"]);
 const BY=Object.fromEntries(EX.map(e=>[e.id,e]));
 const CAT={S:{label:"Shoulder"},C:{label:"Core"}};
 const LIKE_W=2.5, SAME_SUB_W=0.25, LAST_SESSION_W=0.35;
